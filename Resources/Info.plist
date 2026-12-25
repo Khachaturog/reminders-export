@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleExecutable</key><string>RemindersExport</string>
+    <key>CFBundleIdentifier</key><string>org.remindersexport.app</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundleName</key><string>Reminders Export</string>
+    <key>CFBundleDisplayName</key><string>Reminders Export</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSRemindersFullAccessUsageDescription</key><string>Reminders Export reads selected reminders and saves them to a file you choose. It never changes or deletes your reminders.</string>
+    <key>NSRemindersUsageDescription</key><string>Reminders Export reads selected reminders and saves them locally.</string>
+    <key>NSHumanReadableCopyright</key><string>MIT License · Reminders Export contributors</string>
+</dict></plist>

@@ -1,0 +1,53 @@
+name: macOS build and test
+on:
+  push:
+    branches: ['main']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    outputs:
+      version: ${{ steps.version.outputs.value }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read version
+        id: version
+        run: echo "value=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Resources/Info.plist)" >> "$GITHUB_OUTPUT"
+      - name: Run unit tests
+        run: swift test
+      - name: Build universal macOS app
+        run: ./Scripts/build.sh --universal
+      - name: Package and verify DMG
+        run: ./Scripts/dmg.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RemindersExport-macOS
+          path: |
+            dist/RemindersExport-macOS.zip
+            dist/RemindersExport-macOS.dmg
+            dist/RemindersExport-macOS.dmg.sha256
+          if-no-files-found: error
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: RemindersExport-macOS
+      - name: Publish verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          tag="v$VERSION"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; bump version to publish new files."
+          else
+            gh release create "$tag" RemindersExport-macOS.zip RemindersExport-macOS.dmg RemindersExport-macOS.dmg.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Reminders Export $VERSION" --generate-notes --prerelease
+          fi

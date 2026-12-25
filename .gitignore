@@ -1,0 +1,13 @@
+.build/
+.swiftpm/
+DerivedData/
+dist/
+.DS_Store
+*.xcuserstate
+# Never commit real exports.
+reminders.json
+reminders.csv
+reminders.md
+reminders-*.json
+reminders-*.csv
+reminders-*.md
