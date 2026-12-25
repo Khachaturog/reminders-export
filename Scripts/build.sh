@@ -22,7 +22,7 @@ cp Resources/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 /usr/bin/codesign --force --sign - "$app"
 /usr/bin/codesign --verify --strict "$app"
 if [[ "${1:-}" == --universal ]]; then
-    /usr/bin/lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/RemindersExport"
+    /usr/bin/lipo "$app/Contents/MacOS/RemindersExport" -verify_arch arm64 x86_64
 fi
 /usr/bin/ditto -c -k --sequesterRsrc --keepParent "$app" "$PWD/dist/RemindersExport-macOS.zip"
 printf '\nBuilt: %s\nArchive: %s\n' "$app" "$PWD/dist/RemindersExport-macOS.zip"
