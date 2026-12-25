@@ -1,7 +1,9 @@
 import Foundation
 import EventKit
 import SwiftUI
+#if os(macOS)
 import ExportCore
+#endif
 
 @MainActor final class ReminderStore: ObservableObject {
     enum Phase: Equatable { case idle, loading, ready, denied, failed(String) }
