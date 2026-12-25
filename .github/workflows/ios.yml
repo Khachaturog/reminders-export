@@ -1,0 +1,23 @@
+name: iOS build
+on:
+  push:
+    branches: [ios]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run shared export tests
+        run: swift test
+      - name: Build unsigned iOS Simulator app
+        run: |
+          xcodebuild -project iOS/RemindersExport.xcodeproj -scheme "Reminders Export" -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/ios-build" CODE_SIGNING_ALLOWED=NO build
+      - name: Verify iOS privacy configuration
+        run: |
+          app="$RUNNER_TEMP/ios-build/Build/Products/Debug-iphonesimulator/Reminders Export.app"
+          test -d "$app"
+          /usr/libexec/PlistBuddy -c 'Print NSRemindersFullAccessUsageDescription' "$app/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print MinimumOSVersion' "$app/Info.plist")" = "17.0"
