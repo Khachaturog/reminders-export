@@ -1,5 +1,9 @@
 # Reminders Export · macOS
 
+[Project website](https://khachaturog.github.io/reminders-export/) · [Downloads and releases](https://github.com/Khachaturog/reminders-export/releases)
+
+![Reminders Export: export your own Apple Reminders to local files](docs/social.png)
+
 A small, native macOS app for exporting Apple Reminders to local files. Export every accessible list, one or several lists, or individual reminders. No server, account, subscription, analytics or third-party dependencies.
 
 ## Features
