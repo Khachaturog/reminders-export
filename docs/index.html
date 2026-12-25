@@ -3,29 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reminders Export for Mac — Export Apple Reminders</title>
-  <meta name="description" content="Export Apple Reminders on macOS to JSON, CSV or Markdown. Choose every list, selected lists or individual reminders. Free, open source and local only.">
+  <title>Free Apple Reminders Export for Mac | JSON, CSV &amp; Markdown</title>
+  <meta name="description" content="Free, open-source Apple Reminders exporter for macOS. Export all lists or selected reminders to JSON, CSV (Excel, Numbers) or Markdown. No subscription.">
   <meta name="author" content="Khachatur (Khachaturog)">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#eef1fe">
+  <meta name="theme-color" content="#f8f6ef">
   <link rel="canonical" href="https://khachaturog.github.io/reminders-export/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="Reminders Export">
-  <meta property="og:title" content="Your reminders. Your files.">
-  <meta property="og:description" content="Free, open-source Apple Reminders export for Mac. Choose your lists and save JSON, CSV or Markdown. Nothing leaves your computer.">
+  <meta property="og:title" content="Export Apple Reminders for free">
+  <meta property="og:description" content="Save Apple Reminders as JSON, CSV or Markdown. Free, open source and local. No subscription.">
   <meta property="og:url" content="https://khachaturog.github.io/reminders-export/">
   <meta property="og:image" content="https://khachaturog.github.io/reminders-export/social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Reminders Export for Mac: a reminder checklist becomes JSON, CSV and MD files.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Reminders Export — Your reminders. Your files.">
+  <meta name="twitter:title" content="Free Apple Reminders Export for Mac">
   <meta name="twitter:description" content="Export Apple Reminders to JSON, CSV or Markdown. Local only. Open source. Made for Mac.">
   <meta name="twitter:image" content="https://khachaturog.github.io/reminders-export/social.png">
   <meta name="twitter:image:alt" content="A checklist is exported into three portable file formats.">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
+  <script defer src="./demo.js"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -63,147 +64,109 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="topbar wrap">
-    <a class="identity" href="#top" aria-label="Reminders Export home">
-      <img src="./icon.svg" alt="" width="40" height="40">
-      <span>Reminders <strong>Export</strong></span>
-    </a>
-    <nav aria-label="Main navigation">
-      <a href="#formats">Formats</a>
-      <a href="#privacy">Privacy</a>
-      <a href="#faq">FAQ</a>
-    </nav>
-    <a class="top-git" href="https://github.com/Khachaturog/reminders-export" aria-label="View Reminders Export source on GitHub">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.34-3.79-1.34-.51-1.3-1.25-1.64-1.25-1.64-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.73 2.65 1.23 3.3.94.1-.73.39-1.23.71-1.51-2.5-.29-5.13-1.26-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.11-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.75 10.75 0 0 1 5.65 0c2.15-1.45 3.09-1.15 3.09-1.15.62 1.55.23 2.7.12 2.98.72.79 1.15 1.79 1.15 3.02 0 4.31-2.63 5.26-5.14 5.55.4.35.76 1.04.76 2.1v3.08c0 .3.21.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg>
-      GitHub
-    </a>
+    <a class="brand" href="./" aria-label="Reminders Export home"><img src="./icon.svg" width="40" height="40" alt=""><span>reminders<span class="brand-dot">.</span>export</span></a>
+    <nav aria-label="Main navigation"><a href="#demo">Try it</a><a href="#formats">Formats</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
+    <a class="github" href="https://github.com/Khachaturog/reminders-export"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.34-3.79-1.34-.51-1.3-1.25-1.64-1.25-1.64-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1.01 1.73 2.65 1.23 3.3.94.1-.73.39-1.23.71-1.51-2.5-.29-5.13-1.26-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.11-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.75 10.75 0 0 1 5.65 0c2.15-1.45 3.09-1.15 3.09-1.15.62 1.55.23 2.7.12 2.98.72.79 1.15 1.79 1.15 3.02 0 4.31-2.63 5.26-5.14 5.55.4.35.76 1.04.76 2.1v3.08c0 .3.21.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg> GitHub <span aria-hidden="true">↗</span></a>
   </header>
   <main id="main">
-    <section class="hero wrap" id="top" aria-labelledby="hero-title">
+    <section class="hero wrap" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="availability"><span class="mac-dot"></span> Native for macOS 14 and later</p>
-        <h1 id="hero-title">Your reminders.<br>Your files.</h1>
-        <p class="hero-description">Export Apple Reminders without losing the details. Pick whole lists or individual tasks, then save them as JSON, CSV or Markdown.</p>
-        <div class="hero-actions">
-          <a class="button primary" href="https://github.com/Khachaturog/reminders-export/releases/download/v0.1.0/RemindersExport-macOS.dmg">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3" stroke-linecap="round" stroke-linejoin="round"/></svg> Download for Mac
-          </a>
-          <a class="button secondary" href="#how">How it works</a>
-        </div>
-        <p class="hero-note">Free &amp; open source. No account. No server. <a href="https://github.com/Khachaturog/reminders-export/releases/tag/v0.1.0">v0.1.0 pre-release</a>.</p>
+        <p class="eyebrow"><span class="status"></span> A FREE &amp; OPEN-SOURCE MAC UTILITY</p>
+        <h1 id="hero-title">Your reminders.<br><em>Your files.</em></h1>
+        <p class="hero-description">Finally, a simple way to export Apple Reminders. Save every list, one list, or just the tasks you choose as <strong>JSON, CSV or Markdown.</strong></p>
+        <div class="hero-actions"><a class="button primary" href="https://github.com/Khachaturog/reminders-export/releases/download/v0.1.0/RemindersExport-macOS.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3" stroke-linecap="round" stroke-linejoin="round"/></svg> Download for Mac <span class="button-arrow">↗</span></a><a class="link-button" href="#demo">See it in action <span aria-hidden="true">↓</span></a></div>
+        <p class="hero-note">macOS 14+ · Apple Silicon &amp; Intel · <a href="https://github.com/Khachaturog/reminders-export/releases/tag/v0.1.0">v0.1.0 pre-release</a></p>
       </div>
-      <figure class="hero-visual" aria-labelledby="illustration-caption">
-        <div class="visual-grid" aria-hidden="true"></div>
-        <div class="mock-window" aria-hidden="true">
-          <div class="mock-title"><div class="traffic"><i></i><i></i><i></i></div><div>Reminders Export</div><span class="mock-title-filler"></span></div>
-          <div class="mock-body">
-            <div class="mock-sidebar">
-              <div class="mock-caption">Lists</div>
-              <div class="mock-list active"><span class="mock-check checked">✓</span> All lists</div>
-              <div class="mock-list"><span class="mock-check checked">✓</span><span class="list-dot cobalt"></span> Personal</div>
-              <div class="mock-list"><span class="mock-check checked">✓</span><span class="list-dot pink"></span> Reading</div>
-              <div class="mock-list muted"><span class="mock-check"></span><span class="list-dot green"></span> Work</div>
-            </div>
-            <div class="mock-content">
-              <div class="mock-caption">Selected reminders</div>
-              <div class="mock-task"><span class="mock-check checked">✓</span><div><b>Save design references</b><small>Reading</small></div></div>
-              <div class="mock-task"><span class="mock-check checked">✓</span><div><b>Plan a weekend trip</b><small>Personal</small></div></div>
-              <div class="mock-task muted"><span class="mock-check"></span><div><b>Check project status</b><small>Work</small></div></div>
-              <div class="mock-bottom"><span>2 items selected</span><span class="mock-export">Export</span></div>
-            </div>
+      <div class="hero-art" aria-label="Illustration of reminders becoming portable files">
+        <div class="art-grid"></div><div class="art-index">01 / YOUR DATA, UNLOCKED</div><div class="art-stamp">FREE<br><span>FOREVER*</span></div>
+        <div class="paper paper-back"></div>
+        <div class="paper paper-main">
+          <div class="paper-top"><span class="paper-icon"><img src="./icon.svg" alt="" width="31" height="31"></span><span>Reminders Export<small>My lists</small></span><i>•••</i></div>
+          <div class="paper-line"><span class="tick on">✓</span><span>Personal<small>2 reminders</small></span><span class="tag peach"></span></div>
+          <div class="paper-line"><span class="tick on">✓</span><span>Reading<small>1 reminder</small></span><span class="tag mint"></span></div>
+          <div class="paper-line"><span class="tick"></span><span>Work<small>1 reminder</small></span><span class="tag blue"></span></div>
+          <div class="paper-bottom"><span>3 items selected</span><span class="fake-button">Export ↗</span></div>
+        </div>
+        <svg class="art-flow" viewBox="0 0 440 90" fill="none" aria-hidden="true"><path d="M220 0v34M220 34c-44 0-120 0-120 36M220 34v36M220 34c44 0 120 0 120 36" stroke="#99a9ff" stroke-width="1.5" stroke-dasharray="4 5"/><circle cx="220" cy="33" r="4" fill="#d2ff70"/></svg>
+        <div class="art-files"><div class="art-file"><div class="file-sheet file-json"><span>{ }</span><b>JSON</b></div></div><div class="art-file"><div class="file-sheet file-csv"><span>▦</span><b>CSV</b></div></div><div class="art-file"><div class="file-sheet file-md"><span>#</span><b>MD</b></div></div></div>
+        <p class="art-caption">Illustration, not an app screenshot. *MIT-licensed source.</p>
+      </div>
+    </section>
+    <div class="proof wrap" aria-label="Application features">
+      <div><span class="proof-num">01</span><strong>Free, not freemium.</strong><small>No paid tier or subscription.</small></div>
+      <div><span class="proof-num">02</span><strong>100% local.</strong><small>Your reminders stay on your Mac.</small></div>
+      <div><span class="proof-num">03</span><strong>Open source.</strong><small>MIT license. Inspect every line.</small></div>
+    </div>
+
+    <section id="demo" class="section wrap">
+      <div class="section-head"><div><p class="eyebrow">01 / INTERACTIVE DEMO</p><h2>Try an export.<br><em>No installation.</em></h2></div><p>Choose sample reminders, switch file formats, and download an example. This demo uses fictional data only and never accesses your device's Reminders.</p></div>
+      <div class="demo">
+        <div class="demo-bar"><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><strong>Reminders Export <span> / interactive preview</span></strong><span class="live"><i></i> SAMPLE DATA</span></div>
+        <div class="demo-body">
+          <div class="demo-lists">
+            <div class="demo-heading"><h3>Lists</h3><button type="button" class="text-btn" id="toggle-all">Clear all</button></div>
+            <label class="list-row"><input type="checkbox" data-list="personal" checked><span class="list-dot peach"></span><span>Personal</span><small>2</small></label>
+            <label class="list-row"><input type="checkbox" data-list="reading" checked><span class="list-dot mint"></span><span>Reading</span><small>1</small></label>
+            <label class="list-row"><input type="checkbox" data-list="work" checked><span class="list-dot blue"></span><span>Work</span><small>1</small></label>
+            <div class="demo-privacy"><span>↳</span> You choose what goes into the file.</div>
+          </div>
+          <div class="demo-tasks"><div class="demo-heading"><h3>Reminders</h3><span class="counter" id="demo-count" aria-live="polite">4 selected</span></div>
+            <label class="task-row" data-task-row="1"><input type="checkbox" data-task="1" checked><span><b>Plan a weekend trip</b><small>Personal · 28 Dec</small></span></label>
+            <label class="task-row" data-task-row="2"><input type="checkbox" data-task="2" checked><span><b>Pick up groceries</b><small>Personal · No due date</small></span></label>
+            <label class="task-row" data-task-row="3"><input type="checkbox" data-task="3" checked><span><b>Read a new design article</b><small>Reading · Contains a link</small></span></label>
+            <label class="task-row" data-task-row="4"><input type="checkbox" data-task="4" checked><span><b>Review project notes</b><small>Work · 30 Dec</small></span></label>
+          </div>
+          <div class="demo-output">
+            <div class="demo-heading"><h3>Export preview</h3><span class="file-label" id="demo-file">.json</span></div>
+            <div class="segmented" role="group" aria-label="Export file format"><button type="button" data-format="json" aria-pressed="true">JSON</button><button type="button" data-format="csv" aria-pressed="false">CSV</button><button type="button" data-format="md" aria-pressed="false">MD</button></div>
+            <pre id="demo-code" tabindex="0" aria-label="Sample export file contents">[
+  {
+    "list": "Personal",
+    "title": "Plan a weekend trip"
+  }
+]</pre>
+            <button type="button" class="button demo-download" id="demo-download">Download example <span>↓</span></button><p class="demo-footnote">Fictional data · generated in your browser</p>
           </div>
         </div>
-        <svg class="export-flow" viewBox="0 0 550 120" fill="none" aria-hidden="true"><path d="M272 0v34c0 25-190 24-190 60M272 0v94M272 34c0 25 190 24 190 60" stroke="#8795e2" stroke-width="2" stroke-dasharray="5 7" stroke-linecap="round"/><circle cx="272" cy="34" r="5" fill="#2849e6"/></svg>
-        <div class="output-files" aria-hidden="true">
-          <div class="file json"><div class="file-icon"><span class="file-fold"></span><b>{ }</b></div><strong>JSON</strong><small>Structured data</small></div>
-          <div class="file csv"><div class="file-icon"><span class="file-fold"></span><span class="file-cells">▦</span></div><strong>CSV</strong><small>Spreadsheets</small></div>
-          <div class="file md"><div class="file-icon"><span class="file-fold"></span><b>#</b></div><strong>MD</strong><small>Plain text</small></div>
-        </div>
-        <figcaption id="illustration-caption">Illustration of the export workflow, not an app screenshot.</figcaption>
-      </figure>
-    </section>
-    <div class="wrap specs" aria-label="Application at a glance">
-      <div><strong>3 formats</strong><span>JSON, CSV &amp; Markdown</span></div>
-      <div><strong>One Mac app</strong><span>Apple Silicon &amp; Intel builds</span></div>
-      <div><strong>MIT license</strong><span>Inspect, build and contribute</span></div>
-      <div><strong>100% local</strong><span>Read-only reminder access</span></div>
-    </div>
-    <section id="formats" class="formats wrap section">
-      <div class="section-intro">
-        <h2>One list, many possibilities.</h2>
-        <p>Pick the format that fits what you're doing next, whether that's working with data, opening a spreadsheet or making a note you can take anywhere.</p>
       </div>
-      <div class="format-table">
-        <article class="format">
-          <div class="format-symbol json-mini" aria-hidden="true">{ }</div>
-          <div><h3>JSON</h3><span class="format-ext">.json</span></div>
-          <p>Structured reminder data with separate lists and records. Preserve titles, notes, URLs, dates and status for analysis or your own tools.</p>
-          <span class="format-use">Best for structured data</span>
-        </article>
-        <article class="format">
-          <div class="format-symbol csv-mini" aria-hidden="true">▦</div>
-          <div><h3>CSV</h3><span class="format-ext">.csv</span></div>
-          <p>A UTF-8 table for Excel, Numbers and Google Sheets. Review, sort and filter reminders. Formula-like text is neutralized for safer spreadsheets.</p>
-          <span class="format-use">Best for spreadsheets</span>
-        </article>
-        <article class="format">
-          <div class="format-symbol md-mini" aria-hidden="true">#</div>
-          <div><h3>Markdown</h3><span class="format-ext">.md</span></div>
-          <p>Human-readable checklists with titles, dates, URLs and notes. Perfect for knowledge bases, plain-text files or sharing with an assistant.</p>
-          <span class="format-use">Best for reading &amp; sharing</span>
-        </article>
+      <noscript><p class="noscript">Enable JavaScript to interact with this sample exporter. The Mac app is available above without JavaScript.</p></noscript>
+    </section>
+
+    <section id="formats" class="section wrap formats">
+      <div class="section-head"><div><p class="eyebrow">02 / OPEN FORMATS</p><h2>Three formats.<br><em>Endless possibilities.</em></h2></div><p>Export reminders the way you actually need them, whether you're making a spreadsheet, moving to a notes app or building your own tools.</p></div>
+      <div class="format-grid">
+        <article class="format-card json"><div class="card-top"><span>01</span><span>.JSON</span></div><div class="format-glyph">{ }</div><h3>Structured data</h3><p>Preserve available titles, notes, URLs, dates and list metadata. Ideal for automation or your own tools.</p><div class="card-end"><span>JSON</span><span>↗</span></div></article>
+        <article class="format-card csv"><div class="card-top"><span>02</span><span>.CSV</span></div><div class="format-glyph">▦</div><h3>Spreadsheets</h3><p>Export Apple Reminders to CSV for Excel, Numbers and Google Sheets. Sort, filter and organize in a familiar table.</p><div class="card-end"><span>CSV</span><span>↗</span></div></article>
+        <article class="format-card md"><div class="card-top"><span>03</span><span>.MD</span></div><div class="format-glyph">#</div><h3>Readable notes</h3><p>Take your checklists into Obsidian, a notes app, plain text or an assistant, with dates, links and notes.</p><div class="card-end"><span>Markdown</span><span>↗</span></div></article>
       </div>
     </section>
-    <section class="section how-block" id="how">
-      <div class="wrap how-layout">
-        <div>
-          <h2>From Reminders<br class="desktop-br"> to a file in three steps.</h2>
-          <p>Apple Reminders stays as it is. You decide exactly what gets copied.</p>
-        </div>
-        <ol class="steps">
-          <li><span class="step-number" aria-hidden="true">1</span><div><h3>Connect to Reminders</h3><p>Open the app and allow macOS to grant access to your reminder lists.</p></div></li>
-          <li><span class="step-number" aria-hidden="true">2</span><div><h3>Choose what to export</h3><p>Select all or particular lists, choose individual reminders, and decide whether to include completed items.</p></div></li>
-          <li><span class="step-number" aria-hidden="true">3</span><div><h3>Save to your Mac</h3><p>Pick JSON, CSV or Markdown and save the file wherever you want.</p></div></li>
-        </ol>
-      </div>
+
+    <section id="how" class="how section">
+      <div class="wrap"><div class="section-head"><div><p class="eyebrow">03 / IN THREE STEPS</p><h2>From Reminders<br><em>to your files.</em></h2></div><p>Simple, native and read-only. Apple Reminders stays exactly as it is.</p></div>
+      <ol class="steps"><li><div class="step-top"><span>01</span><span class="step-icon">⊕</span></div><h3>Connect</h3><p>Open the macOS app and allow Reminders access through Apple's EventKit permission prompt.</p></li><li><div class="step-top"><span>02</span><span class="step-icon">☷</span></div><h3>Select</h3><p>Pick all accessible lists, just one or even individual reminders. Include completed items if you want.</p></li><li><div class="step-top"><span>03</span><span class="step-icon">↓</span></div><h3>Export</h3><p>Choose JSON, CSV or Markdown and save an independent file locally. Your original tasks are untouched.</p></li></ol></div>
     </section>
-    <section class="section wrap privacy-layout" id="privacy">
-      <div class="privacy-art" aria-hidden="true">
-        <svg viewBox="0 0 420 300" width="420" height="300" fill="none"><rect x="55" y="42" width="310" height="184" rx="17" fill="#d5ddf9" stroke="#f8faff" stroke-width="4"/><rect x="69" y="56" width="282" height="157" rx="5" fill="#eef1fe"/><path d="M36 232h348l-26 20H62z" fill="#dce4ff" stroke="#f8faff" stroke-width="4" stroke-linejoin="round"/><rect x="167" y="97" width="86" height="85" rx="19" fill="#3153df"/><rect x="193" y="74" width="34" height="49" rx="17" stroke="#3153df" stroke-width="12"/><circle cx="210" cy="134" r="7" fill="white"/><path d="M210 141v16" stroke="white" stroke-width="4" stroke-linecap="round"/></svg>
-        <div class="privacy-label">Local processing only</div>
-      </div>
-      <div class="privacy-copy">
-        <h2>Private reminders should stay private.</h2>
-        <p>Reminders Export uses Apple's public EventKit framework, not the private Reminders database. It asks for Reminders access so it can read and export your data; it doesn't modify or delete your tasks.</p>
-        <ul class="clean-list">
-          <li>No account or login</li><li>No analytics, tracking or network requests</li><li>No automatic upload to the cloud</li><li>MIT-licensed source you can review</li>
-        </ul>
-        <p class="privacy-detail">Your exported file may contain private information. Review it before sharing.</p>
-      </div>
+
+    <section class="section wrap privacy" id="privacy">
+      <div class="privacy-art" aria-hidden="true"><div class="privacy-grid"></div><span class="privacy-index">04 / NO CLOUD REQUIRED</span><svg viewBox="0 0 240 240" fill="none"><circle cx="120" cy="120" r="108" stroke="#fff" stroke-opacity=".15"/><circle cx="120" cy="120" r="85" stroke="#fff" stroke-opacity=".3" stroke-dasharray="3 7"/><rect x="69" y="107" width="102" height="78" rx="18" fill="#d2ff70"/><path d="M92 107V84a28 28 0 0 1 56 0v23" stroke="#d2ff70" stroke-width="12" stroke-linecap="round"/><circle cx="120" cy="138" r="8" fill="#172238"/><path d="M120 144v16" stroke="#172238" stroke-width="5" stroke-linecap="round"/></svg><strong>LOCAL BY DESIGN.</strong><small>READ-ONLY ACCESS</small></div>
+      <div class="privacy-copy"><p class="eyebrow">04 / YOUR DATA IS YOURS</p><h2>Privacy isn't<br><em>a paid feature.</em></h2><p>The app uses Apple's public EventKit framework, not the private Reminders database. It reads your lists only to create a file. It never edits or deletes them.</p><ul class="clean-list"><li>No account or login in the app</li><li>No app analytics, tracking or network requests</li><li>No automatic upload to the cloud</li><li>MIT-licensed code you can inspect</li></ul><p class="note">Exports can contain personal details. Review them before sharing.</p></div>
     </section>
-    <section class="faq section wrap" id="faq">
-      <div class="faq-heading"><h2>Good to know.</h2><p>A few things to know before exporting.</p></div>
+
+    <section class="section wrap faq" id="faq">
+      <div class="faq-heading"><p class="eyebrow">05 / QUESTIONS</p><h2>Good<br><em>to know.</em></h2><p>Everything you need before exporting your Apple Reminders for free.</p></div>
       <div class="faq-list">
-        <details open><summary>Can I export only one Apple Reminders list?</summary><p>Yes. Choose just one list, several lists, every accessible list, or particular reminders. Toggle completed items separately. Search filters what you see, not your selection.</p></details>
-        <details><summary>Will exporting remove or edit my reminders?</summary><p>No. The app reads your reminders through Apple EventKit. It saves an independent file and never changes or deletes the originals.</p></details>
-        <details><summary>Do notes, URLs and due dates export too?</summary><p>Yes. The export can include titles, notes, URLs, list names, completion state, available dates and timestamps. JSON is the most complete of the three formats. Markdown is a readable summary.</p></details>
-        <details><summary>Is this a complete backup of Apple Reminders?</summary><p>No. EventKit doesn't expose every Reminders feature, such as attachments, tags, subtasks, custom sections, some recurrence details and shared-list metadata. This is a portable export tool, not a full restore or migration utility.</p></details>
-        <details><summary>Which Macs can run Reminders Export?</summary><p>The app requires macOS 14 (Sonoma) or later and is designed for both Apple Silicon and Intel Macs. Builds are ad-hoc signed, not Apple-notarized. See the GitHub release notes and build instructions if your Mac blocks downloaded apps.</p></details>
-        <details><summary>Can I build it from source or contribute?</summary><p>Absolutely. Reminders Export uses SwiftUI and EventKit with no third-party runtime dependencies. The MIT-licensed source, build scripts and tests are available on <a href="https://github.com/Khachaturog/reminders-export">GitHub</a>.</p></details>
+        <details open><summary>Is there a free Apple Reminders export app for Mac?</summary><p>Yes. Reminders Export is a free, open-source macOS utility (MIT license). There are no subscriptions, paid tiers or app accounts. Download the pre-release, or build it from source yourself.</p></details>
+        <details><summary>Can I export Apple Reminders to Excel or Google Sheets?</summary><p>Yes. Choose CSV and open the exported file in Excel, Numbers or Google Sheets. It uses UTF-8 and protects formula-like text against accidental spreadsheet execution.</p></details>
+        <details><summary>Can I export only one Apple Reminders list?</summary><p>Yes. Choose one list, selected lists, all accessible lists, or individual reminders. The app can include completed items. Search filters what you see, not your selection.</p></details>
+        <details><summary>Do notes, URLs and due dates export too?</summary><p>Yes, where available through EventKit. The export can include titles, notes, URLs, list names, completion state, available dates and timestamps. JSON is the most complete format; Markdown is a readable summary.</p></details>
+        <details><summary>Is this a complete backup of Apple Reminders?</summary><p>No. EventKit doesn't expose every feature, such as attachments, tags, subtasks, custom sections, some recurrence details and shared-list metadata. It's a portable export tool, not a full restore or migration utility.</p></details>
+        <details><summary>Which Macs can run Reminders Export?</summary><p>macOS 14 (Sonoma) or later, Apple Silicon and Intel. Builds are ad-hoc signed, not Apple-notarized. See <a href="https://github.com/Khachaturog/reminders-export#installation">installation and build instructions</a> if your Mac blocks downloaded apps.</p></details>
+        <details><summary>Can I export Apple Reminders on my iPhone?</summary><p>An experimental iOS 17+ Xcode project is available. The simulator build has been verified, but a real-device export has not yet been tested. It's not on the App Store; use your own Apple Personal Team for device signing. <a href="https://github.com/Khachaturog/reminders-export/blob/ios/iOS/README.md">iOS installation guide ↗</a></p></details>
+        <details><summary>Can I contribute or build the app from source?</summary><p>Absolutely. SwiftUI and EventKit, no third-party runtime dependencies. The source, build scripts and tests are on <a href="https://github.com/Khachaturog/reminders-export">GitHub</a> under the MIT license.</p></details>
       </div>
     </section>
-    <section class="cta section wrap" aria-labelledby="cta-title">
-      <div class="cta-panel">
-        <img src="./icon.svg" width="92" height="92" alt="">
-        <h2 id="cta-title">Make your reminders yours.</h2>
-        <p>One small Mac utility. All the control you need.</p>
-        <a class="button primary" href="https://github.com/Khachaturog/reminders-export/releases/download/v0.1.0/RemindersExport-macOS.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3" stroke-linecap="round" stroke-linejoin="round"/></svg> Download for Mac</a>
-        <a class="source-link" href="https://github.com/Khachaturog/reminders-export#installation">Build from source</a>
-      </div>
-    </section>
+    <section class="section wrap final-cta"><div class="cta-panel"><div class="cta-glow"></div><img src="./icon.svg" width="90" height="90" alt=""><p class="eyebrow"><span class="status"></span> A SMALL APP, A BIG DIFFERENCE</p><h2>Make your reminders <em>yours.</em></h2><p>Free to use. Free to inspect. Free to share.</p><a class="button primary" href="https://github.com/Khachaturog/reminders-export/releases/download/v0.1.0/RemindersExport-macOS.dmg">Download for Mac <span>↓</span></a><a class="source-link" href="https://github.com/Khachaturog/reminders-export#installation">Build from source ↗</a></div></section>
   </main>
-  <footer class="wrap footer">
-    <div class="footer-title"><span>Reminders <strong>Export</strong></span><small>Created by <a href="https://github.com/Khachaturog">Khachatur (@Khachaturog)</a>.<br>Independent, open-source Mac utility. Not affiliated with Apple.</small></div>
-    <div class="footer-links"><a href="https://github.com/Khachaturog/reminders-export">Source</a><a href="https://github.com/Khachaturog/reminders-export/issues">Issues</a><a href="https://github.com/Khachaturog/reminders-export/blob/main/LICENSE">MIT license</a></div>
-  </footer>
+  <footer class="wrap footer"><div><a class="brand" href="./"><img src="./icon.svg" width="35" height="35" alt=""><span>reminders<span class="brand-dot">.</span>export</span></a><p>Made with care by <a href="https://github.com/Khachaturog">Khachatur (@Khachaturog)</a>.<br>Independent project, not affiliated with Apple.</p></div><div class="footer-links"><a href="https://github.com/Khachaturog/reminders-export">Source ↗</a><a href="https://github.com/Khachaturog/reminders-export/issues">Issues ↗</a><a href="https://github.com/Khachaturog/reminders-export/blob/main/LICENSE">MIT ↗</a></div></footer>
 </body>
 </html>
+
