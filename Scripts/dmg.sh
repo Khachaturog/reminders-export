@@ -12,7 +12,8 @@ stage="$(mktemp -d "${TMPDIR:-/tmp}/reminders-export-dmg.XXXXXX")"
 trap 'rm -rf "$stage"' EXIT
 /usr/bin/ditto "$app" "$stage/Reminders Export.app"
 ln -s /Applications "$stage/Applications"
-image="$PWD/dist/RemindersExport-macOS.dmg"
+stem="$(python3 Scripts/release-name.py "$app/Contents/Info.plist")"
+image="$PWD/dist/$stem.dmg"
 /usr/bin/hdiutil create -ov -volname 'Reminders Export' -srcfolder "$stage" -format UDZO -fs HFS+ "$image"
 /usr/bin/hdiutil verify "$image"
 # Mount read-only and verify the exact app to be distributed.

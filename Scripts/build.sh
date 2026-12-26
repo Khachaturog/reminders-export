@@ -38,5 +38,7 @@ if [[ "${1:-}" == --universal ]]; then
     /usr/bin/lipo "$app/Contents/MacOS/RemindersExport" -verify_arch arm64 x86_64
     /usr/bin/lipo "$app/Contents/Frameworks/Sparkle.framework/Sparkle" -verify_arch arm64 x86_64
 fi
-/usr/bin/ditto -c -k --sequesterRsrc --keepParent "$app" "$PWD/dist/RemindersExport-macOS.zip"
-printf '\nBuilt: %s\nArchive: %s\n' "$app" "$PWD/dist/RemindersExport-macOS.zip"
+stem="$(python3 Scripts/release-name.py "$app/Contents/Info.plist")"
+archive="$PWD/dist/$stem.zip"
+/usr/bin/ditto -c -k --sequesterRsrc --keepParent "$app" "$archive"
+printf '\nBuilt: %s\nArchive: %s\n' "$app" "$archive"

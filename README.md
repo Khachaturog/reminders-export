@@ -2,7 +2,7 @@
 
 **Export Apple Reminders to CSV, JSON or Markdown for free.** Reminders Export is a native, open-source macOS app that lets you save your Apple Reminders lists and individual tasks as local files. No subscription, account or tracking.
 
-[![Download DMG for Mac — v0.3.0](docs/download.svg)](https://github.com/Khachaturog/reminders-export/releases/latest/download/RemindersExport-macOS.dmg)
+[![Download DMG for Mac — v0.3.0](docs/download.svg)](https://github.com/Khachaturog/reminders-export/releases/download/v0.3.0/RemindersExport-macOS.dmg)
 
 **macOS 14+ · Apple Silicon & Intel · Current downloadable version: 0.3.0**
 
@@ -48,7 +48,7 @@ swift test
 open "dist/Reminders Export.app"
 ```
 
-The build script creates an ad-hoc-signed `.app` and ZIP in `dist/`. Run `./Scripts/dmg.sh` to package a verified DMG with an Applications shortcut and SHA-256 checksum. Use `./Scripts/build.sh --universal` to build for both Intel and Apple Silicon. No paid Apple Developer account is needed to build locally.
+The build script creates an ad-hoc-signed `.app` and a versioned ZIP in `dist/`, for example `RemindersExport-0.3.1-macOS.zip`. Starting with v0.3.1, the DMG and checksum filenames also include the version. The installed `Reminders Export.app` keeps its constant name for seamless updates; older releases retain their original unversioned assets. Run `./Scripts/dmg.sh` to package a verified DMG with an Applications shortcut and SHA-256 checksum. Use `./Scripts/build.sh --universal` to build for both Intel and Apple Silicon. No paid Apple Developer account is needed to build locally.
 
 ## How to export Apple Reminders on a Mac
 

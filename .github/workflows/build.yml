@@ -50,10 +50,10 @@ jobs:
         with:
           name: RemindersExport-macOS
           path: |
-            dist/RemindersExport-macOS.zip
-            dist/RemindersExport-macOS.dmg
-            dist/RemindersExport-macOS.dmg.sha256
-            dist/RemindersExport-macOS.zip.sha256
+            dist/RemindersExport-${{ steps.version.outputs.value }}-macOS.zip
+            dist/RemindersExport-${{ steps.version.outputs.value }}-macOS.dmg
+            dist/RemindersExport-${{ steps.version.outputs.value }}-macOS.dmg.sha256
+            dist/RemindersExport-${{ steps.version.outputs.value }}-macOS.zip.sha256
             dist/appcast.xml
           if-no-files-found: error
   release:
@@ -82,8 +82,9 @@ jobs:
           BUILD_NUMBER: ${{ needs.build.outputs.build_number }}
         run: |
           cd artifacts
-          sha256sum -c RemindersExport-macOS.zip.sha256
-          sha256sum -c RemindersExport-macOS.dmg.sha256
+          stem="RemindersExport-${VERSION}-macOS"
+          sha256sum -c "$stem.zip.sha256"
+          sha256sum -c "$stem.dmg.sha256"
           tag="v$VERSION"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             # A successfully published feed is immutable for this version. Same-version
@@ -98,10 +99,10 @@ jobs:
             fi
             # Resume interrupted publication only if the existing ZIP matches.
             mkdir existing
-            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern RemindersExport-macOS.zip --dir existing
-            cmp RemindersExport-macOS.zip existing/RemindersExport-macOS.zip
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$stem.zip" --dir existing
+            cmp "$stem.zip" "existing/$stem.zip"
           else
-            gh release create "$tag" RemindersExport-macOS.zip RemindersExport-macOS.dmg RemindersExport-macOS.dmg.sha256 RemindersExport-macOS.zip.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Reminders Export $VERSION" --notes "Early macOS release. The app is ad-hoc signed, not Apple-notarized. Update archives and the feed are signed; real-device update installation still requires verification." --generate-notes --latest
+            gh release create "$tag" "$stem.zip" "$stem.dmg" "$stem.dmg.sha256" "$stem.zip.sha256" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Reminders Export $VERSION" --notes "Early macOS release. The app is ad-hoc signed, not Apple-notarized. Update archives and the feed are signed; real-device update installation still requires verification." --generate-notes --latest
           fi
           echo "publish_feed=true" >> "$GITHUB_OUTPUT"
       - name: Publish signed update feed after release assets exist

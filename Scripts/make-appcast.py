@@ -25,7 +25,7 @@ def main():
         parser.error("Invalid version/build")
     if len(base64.b64decode(args.signature, validate=True)) != 64:
         parser.error("Invalid signature")
-    if args.archive.name != "RemindersExport-macOS.zip" or not args.archive.is_file():
+    if args.archive.name != f"RemindersExport-{args.version}-macOS.zip" or not args.archive.is_file():
         parser.error("Expected verified release archive")
     rss = ET.Element("rss", {"version": "2.0"})
     channel = ET.SubElement(rss, "channel")
