@@ -11,17 +11,37 @@ jobs:
     runs-on: macos-15
     outputs:
       version: ${{ steps.version.outputs.value }}
+      build_number: ${{ steps.version.outputs.build_number }}
+      signed: ${{ steps.sign.outputs.signed }}
     steps:
       - uses: actions/checkout@v4
       - name: Read version
         id: version
-        run: echo "value=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Resources/Info.plist)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "value=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Resources/Info.plist)" >> "$GITHUB_OUTPUT"
+          echo "build_number=$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' Resources/Info.plist)" >> "$GITHUB_OUTPUT"
       - name: Run unit tests
         run: swift test
       - name: Build universal macOS app
+        env:
+          SPARKLE_PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_KEY }}
         run: ./Scripts/build.sh --universal
       - name: Package and verify DMG
         run: ./Scripts/dmg.sh
+      - name: Sign release archive and update feed
+        id: sign
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          SPARKLE_PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_KEY }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          if [[ -z "$SPARKLE_PUBLIC_KEY" && -z "$SPARKLE_PRIVATE_KEY" ]]; then
+            echo "Signing not configured. Build is for testing only; no release will be published."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          else
+            ./Scripts/sign-release.sh
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: RemindersExport-macOS
@@ -29,25 +49,65 @@ jobs:
             dist/RemindersExport-macOS.zip
             dist/RemindersExport-macOS.dmg
             dist/RemindersExport-macOS.dmg.sha256
+            dist/RemindersExport-macOS.zip.sha256
+            dist/appcast.xml
           if-no-files-found: error
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.build.outputs.signed == 'true'
     needs: build
+    concurrency:
+      group: macos-release
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           name: RemindersExport-macOS
+          path: artifacts
       - name: Publish verified release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
+          cd artifacts
+          sha256sum -c RemindersExport-macOS.zip.sha256
+          sha256sum -c RemindersExport-macOS.dmg.sha256
           tag="v$VERSION"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release already exists; bump version to publish new files."
+            # Never replace immutable existing releases. Resume only if the ZIP matches.
+            mkdir existing
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern RemindersExport-macOS.zip --dir existing
+            cmp RemindersExport-macOS.zip existing/RemindersExport-macOS.zip
           else
-            gh release create "$tag" RemindersExport-macOS.zip RemindersExport-macOS.dmg RemindersExport-macOS.dmg.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Reminders Export $VERSION" --generate-notes --prerelease
+            gh release create "$tag" RemindersExport-macOS.zip RemindersExport-macOS.dmg RemindersExport-macOS.dmg.sha256 RemindersExport-macOS.zip.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Reminders Export $VERSION" --generate-notes --prerelease
           fi
+      - name: Publish signed update feed after release assets exist
+        env:
+          BUILD_NUMBER: ${{ needs.build.outputs.build_number }}
+        run: |
+          cd repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin refs/heads/updates >/dev/null; then
+            git fetch origin updates
+            git switch -C updates origin/updates
+          else
+            git switch --orphan updates
+          fi
+          # Never move the feed backwards even if workflows finish out of order.
+          if [ -f appcast.xml ]; then
+            previous="$(python3 -c 'import xml.etree.ElementTree as E; print(E.parse("appcast.xml").find(".//{http://www.andymatuschak.org/xml-namespaces/sparkle}version").text)')"
+            if [ "$previous" -ge "$BUILD_NUMBER" ]; then
+              echo "Feed already at same or newer build"; exit 0
+            fi
+          fi
+          cp ../artifacts/appcast.xml appcast.xml
+          git add appcast.xml
+          git commit -m "Publish signed update feed for build $BUILD_NUMBER"
+          git push origin HEAD:refs/heads/updates

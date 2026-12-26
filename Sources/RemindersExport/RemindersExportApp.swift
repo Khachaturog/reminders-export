@@ -3,17 +3,31 @@ import AppKit
 import UniformTypeIdentifiers
 import ExportCore
 
-@main struct RemindersExportApp: App {
+@main @MainActor struct RemindersExportApp: App {
+    @StateObject private var updates = UpdateController()
     var body: some Scene {
         WindowGroup("Reminders Export") {
-            ContentView().frame(minWidth: 790, minHeight: 540)
+            ContentView().environmentObject(updates)
+                .task { updates.startIfConfigured() }
+                .frame(minWidth: 790, minHeight: 540)
         }
         .defaultSize(width: 940, height: 640)
+        .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { updates.checkForUpdates() }
+                    .disabled(!updates.configured || !updates.canCheckForUpdates || updates.exportInProgress)
+                Toggle("Automatically check for updates", isOn: Binding(get: { updates.automaticChecks }, set: { updates.setAutomaticChecks($0) }))
+                    .disabled(!updates.configured)
+                Toggle("Download updates in background", isOn: Binding(get: { updates.automaticDownloads }, set: { updates.setAutomaticDownloads($0) }))
+                    .disabled(!updates.configured || !updates.automaticChecks)
+            }
+        }
     }
 }
 
 @MainActor struct ContentView: View {
     @StateObject private var store = ReminderStore()
+    @EnvironmentObject private var updates: UpdateController
     @State private var inspector: ReminderRecord?
     @State private var savedURL: URL?
     @State private var exporting = false
@@ -27,6 +41,21 @@ import ExportCore
             case .ready: workspace
             }
         }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if let version = updates.readyVersion {
+                HStack(spacing: 10) {
+                    Image(systemName: "arrow.down.circle.fill").foregroundStyle(Color.accentColor)
+                    Text("Version \(version) is ready").font(.subheadline.weight(.semibold))
+                    Spacer()
+                    Button("Restart & Update") { updates.restartAndUpdate() }
+                        .buttonStyle(.borderedProminent).disabled(exporting)
+                }
+                .padding(.horizontal, 16).padding(.vertical, 10)
+                .background(.regularMaterial)
+                Divider()
+            }
+        }
+        .onChange(of: exporting) { _, value in updates.exportInProgress = value }
         .task { await store.startIfAuthorized() }
         .alert("Export failed", isPresented: Binding(get: { store.exportError != nil }, set: { if !$0 { store.exportError = nil } })) {
             Button("OK", role: .cancel) { store.exportError = nil }
@@ -81,7 +110,7 @@ import ExportCore
             Image(systemName: "tray.and.arrow.down.fill").font(.title2).foregroundStyle(Color.accentColor)
             Text("Reminders Export").font(.title2.bold())
             Spacer()
-            Label("Local only", systemImage: "lock.fill").font(.caption).foregroundStyle(.secondary)
+            Label("Local only", systemImage: "lock.fill").font(.caption).foregroundStyle(.secondary).help("Your reminders stay on this Mac. Only the update checker connects to GitHub.")
             Button { Task { await store.load() } } label: { Label("Refresh", systemImage: "arrow.clockwise") }
                 .disabled(exporting)
         }.padding(16)

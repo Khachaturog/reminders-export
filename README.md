@@ -1,6 +1,6 @@
 # Reminders Export — Free Apple Reminders Export for Mac
 
-**Export Apple Reminders to CSV, JSON or Markdown for free.** Reminders Export is a native, open-source macOS app that lets you save your Apple Reminders lists and individual tasks as local files. No subscription, account, server or tracking.
+**Export Apple Reminders to CSV, JSON or Markdown for free.** Reminders Export is a native, open-source macOS app that lets you save your Apple Reminders lists and individual tasks as local files. No subscription, account or tracking.
 
 [Download for Mac](https://github.com/Khachaturog/reminders-export/releases/tag/v0.1.0) · [Project website](https://khachaturog.github.io/reminders-export/) · [All releases](https://github.com/Khachaturog/reminders-export/releases) · [Report an issue](https://github.com/Khachaturog/reminders-export/issues)
 
@@ -8,7 +8,7 @@
 
 ## Why use Reminders Export?
 
-If you need to export Apple Reminders from your Mac, you shouldn't need to buy an app or send your personal task data to a service. Reminders Export is a free alternative for creating portable, readable copies of your reminders. It is MIT-licensed, built with SwiftUI and Apple's public EventKit API, and runs entirely on your Mac.
+If you need to export Apple Reminders from your Mac, you shouldn't need to buy an app or send your personal task data to a service. Reminders Export is a free alternative for creating portable, readable copies of your reminders. It is MIT-licensed, built with SwiftUI and Apple's public EventKit API, and processes your reminders entirely on your Mac.
 
 - Export all accessible Apple Reminders lists, selected lists or individual reminders.
 - Browse lists grouped by account with their EventKit colors; select all or part of a group using native three-state checkboxes.
@@ -18,7 +18,7 @@ If you need to export Apple Reminders from your Mac, you shouldn't need to buy a
 - Export to JSON for structured data, scripting, data analysis and your own tools.
 - Export to Markdown for readable checklists, notes, AI-assisted organization and knowledge bases.
 - Preserve titles, notes, original URLs, list names and account labels, completion status, priority, available date components and creation/modification/completion timestamps.
-- Read-only access: no editing, deletion, automatic uploading or network operations.
+- Read-only access: no editing, deletion or automatic uploading of reminders. The app updater checks GitHub for signed releases, without sending reminder data.
 
 <a id="installation"></a>
 
@@ -91,7 +91,24 @@ swift test
 
 `ExportCore` contains platform-independent selection and serializers. `RemindersExport` contains SwiftUI and EventKit. Unit tests cover selection, completion filtering, exact JSON round-trips, CSV escaping/formula safety, Markdown and date components.
 
-The [macOS build and test workflow](https://github.com/Khachaturog/reminders-export/actions) generates the app ZIP, compressed DMG, and SHA-256 checksum. A push to `main` creates a prerelease for the version in Info.plist automatically after tests and a universal build pass. Before releasing, follow the manual test checklist in [TESTING.md](TESTING.md) on a Mac with a disposable test list. Do not commit any private exports.
+The [macOS build and test workflow](https://github.com/Khachaturog/reminders-export/actions) generates the app ZIP, compressed DMG, and SHA-256 checksum. A push to `main` or manual workflow run creates a prerelease only after tests, a universal build, a verified DMG and successful update signing. Unsigned CI test builds are never published as updates. Before releasing, follow the manual test checklist in [TESTING.md](TESTING.md) on a Mac with a disposable test list. Do not commit any private exports.
+
+## In-app updates (v0.3.0 and later)
+
+The release build includes [Sparkle](https://sparkle-project.org/). When a newer signed release is available, Sparkle checks and downloads it in the background. The app offers **Restart & Update** only when an update is ready. It will never restart without the user's action (or install a prepared update when the user quits normally). Check manually or change update preferences using the **Reminders Export** menu. If the copy is running from a read-only DMG or macOS requires authorization, move it to Applications once and follow macOS's authorization prompt. Update checks and downloads use GitHub; reminder data is never transmitted. Existing copies without Sparkle need one manual upgrade to v0.3.0 once it is released.
+
+### Maintainer: configure signing once
+
+On the maintainer's Mac, install GitHub CLI if needed, authenticate and run:
+
+```sh
+gh auth login --hostname github.com --web
+bash Scripts/setup-updates.sh
+```
+
+The script verifies the official Sparkle 2.11.1 distribution, creates or reuses a project-specific Ed25519 key in the login Keychain, and sets the repository Actions variable `SPARKLE_PUBLIC_KEY` and encrypted secret `SPARKLE_PRIVATE_KEY`. It refuses to replace an already configured different public key. Back up the private signing key securely; never commit it, share it in chat or expose it in logs. Source builds with no configured key do not start an updater.
+
+Then run **Actions → macOS build and test → Run workflow → main → Run workflow**. The build embeds only the public key. CI verifies the actual ZIP against that key, signs the appcast, and publishes the release before deploying the signed feed to the `updates` branch. It never replaces existing versioned release assets or downgrades the feed. Keep the same signing key for future updates and increment CFBundleVersion and CFBundleShortVersionString for each release.
 
 ## Open source
 

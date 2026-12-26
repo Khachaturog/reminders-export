@@ -7,7 +7,7 @@ if [[ "$(uname -s)" != Darwin ]]; then
 fi
 app="$PWD/dist/Reminders Export.app"
 [[ -f "$app/Contents/MacOS/RemindersExport" ]] || { echo 'Build the app first: ./Scripts/build.sh --universal' >&2; exit 1; }
-/usr/bin/codesign --verify --strict "$app"
+/usr/bin/codesign --verify --deep --strict "$app"
 stage="$(mktemp -d "${TMPDIR:-/tmp}/reminders-export-dmg.XXXXXX")"
 trap 'rm -rf "$stage"' EXIT
 /usr/bin/ditto "$app" "$stage/Reminders Export.app"
@@ -19,7 +19,7 @@ image="$PWD/dist/RemindersExport-macOS.dmg"
 mountpoint="$(mktemp -d "${TMPDIR:-/tmp}/reminders-export-mount.XXXXXX")"
 trap '/usr/bin/hdiutil detach "$mountpoint" >/dev/null 2>&1 || true; rmdir "$mountpoint" || true; rm -rf "$stage"' EXIT
 /usr/bin/hdiutil attach "$image" -readonly -nobrowse -mountpoint "$mountpoint" >/dev/null
-/usr/bin/codesign --verify --strict "$mountpoint/Reminders Export.app"
+/usr/bin/codesign --verify --deep --strict "$mountpoint/Reminders Export.app"
 [[ -L "$mountpoint/Applications" ]] && [[ "$(readlink "$mountpoint/Applications")" == '/Applications' ]]
 /usr/bin/hdiutil detach "$mountpoint" >/dev/null
 rmdir "$mountpoint"
