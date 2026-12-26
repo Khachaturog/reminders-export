@@ -6,16 +6,16 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <link>https://khachaturog.github.io/reminders-export/</link>
     <sparkle:bundleIdentifier>org.remindersexport.app</sparkle:bundleIdentifier>
     <item>
-      <title>Reminders Export 0.3.0</title>
-      <pubDate>Sat, 26 Dec 2026 20:44:18 +0000</pubDate>
-      <sparkle:version>3</sparkle:version>
-      <sparkle:shortVersionString>0.3.0</sparkle:shortVersionString>
+      <title>Reminders Export 0.3.1</title>
+      <pubDate>Sat, 26 Dec 2026 20:59:02 +0000</pubDate>
+      <sparkle:version>4</sparkle:version>
+      <sparkle:shortVersionString>0.3.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description>Reminders Export 0.3.0. Install the signed update and restart when you are ready.</description>
-      <enclosure url="https://github.com/Khachaturog/reminders-export/releases/download/v0.3.0/RemindersExport-macOS.zip" length="1663651" type="application/octet-stream" sparkle:edSignature="MpeGyt5r4kiBgb8RrqDN2pDBjVAw/bdelY0qJTxP5J4HGGWge9XKWIZXr8gGIitd/XrBLIZeWiFYjZ2Y+z7MBg=="></enclosure>
+      <description>Reminders Export 0.3.1. Install the signed update and restart when you are ready.</description>
+      <enclosure url="https://github.com/Khachaturog/reminders-export/releases/download/v0.3.1/RemindersExport-0.3.1-macOS.zip" length="1663654" type="application/octet-stream" sparkle:edSignature="XY16CxYM4UCE7/3O8QLoUYMYFlWt6vmV0WBvBW6ZKAdCMVmvqHt/NmGyyJBJihN9X39Jrc0vTFKkgW0cLkK9Dg=="></enclosure>
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: ZwaO1D5go4lg5u5wi4c8Wp4O84rc8DndIx9kdJrAu8jeD90Yv5aXQ3Dsad/3Hum7msEvd7OHGIcuMV+1FRCXDw==
-length: 1318
+edSignature: T64926svPa5SDPu8oTka7P7aSelqXDIrdoAPqIu7k/fp4VhTB2PspJ+JrFuBBfksZIMBVAxt6Q3X1dM9ui/pCg==
+length: 1324
 -->
