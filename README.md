@@ -2,11 +2,11 @@
 
 **Export Apple Reminders to CSV, JSON or Markdown for free.** Reminders Export is a native, open-source macOS app that lets you save your Apple Reminders lists and individual tasks as local files. No subscription, account or tracking.
 
-[![Download DMG for Mac — v0.1.0](docs/download.svg)](https://github.com/Khachaturog/reminders-export/releases/download/v0.1.0/RemindersExport-macOS.dmg)
+[![Download DMG for Mac — v0.3.0](docs/download.svg)](https://github.com/Khachaturog/reminders-export/releases/latest/download/RemindersExport-macOS.dmg)
 
-**macOS 14+ · Apple Silicon & Intel · Current downloadable version: 0.1.0**
+**macOS 14+ · Apple Silicon & Intel · Current downloadable version: 0.3.0**
 
-[Release notes and checksums](https://github.com/Khachaturog/reminders-export/releases/tag/v0.1.0) · [Project website](https://khachaturog.github.io/reminders-export/) · [All releases](https://github.com/Khachaturog/reminders-export/releases) · [Report an issue](https://github.com/Khachaturog/reminders-export/issues)
+[Release notes and checksums](https://github.com/Khachaturog/reminders-export/releases/tag/v0.3.0) · [Project website](https://khachaturog.github.io/reminders-export/) · [All releases](https://github.com/Khachaturog/reminders-export/releases) · [Report an issue](https://github.com/Khachaturog/reminders-export/issues)
 
 ![Reminders Export for Mac: select Apple Reminders lists and export them to CSV, JSON or Markdown](docs/social.png)
 
@@ -30,11 +30,11 @@ If you need to export Apple Reminders from your Mac, you shouldn't need to buy a
 
 Requires **macOS 14 (Sonoma) or newer**. The app is designed for both Apple Silicon and Intel Macs.
 
-1. Open [Reminders Export 0.1.0](https://github.com/Khachaturog/reminders-export/releases/tag/v0.1.0), the current prerelease, and expand **Assets**.
+1. Open [Reminders Export 0.3.0](https://github.com/Khachaturog/reminders-export/releases/tag/v0.3.0), the current release, and expand **Assets**.
 2. Download `RemindersExport-macOS.dmg`, open it and copy **Reminders Export** into **Applications**.
 3. Open the app and allow access to Reminders when macOS asks.
 
-The first release is a prerelease, **ad-hoc signed, not Developer ID signed or notarized**. A downloaded build may be rejected by Gatekeeper. If this happens, build from the source instead. Do not disable system security globally. See [all releases](https://github.com/Khachaturog/reminders-export/releases) for updated binaries and release notes.
+The current release is **ad-hoc signed, not Developer ID signed or notarized**. This is an early release; the update archive and feed are cryptographically signed. A downloaded build may be rejected by Gatekeeper. If this happens, build from the source instead. Do not disable system security globally. See [all releases](https://github.com/Khachaturog/reminders-export/releases) for updated binaries and release notes.
 
 ### Build from source
 
@@ -99,7 +99,7 @@ The [macOS build and test workflow](https://github.com/Khachaturog/reminders-exp
 
 ## In-app updates (v0.3.0 and later)
 
-The release build includes [Sparkle](https://sparkle-project.org/). When a newer signed release is available, Sparkle checks and downloads it in the background. The app offers **Restart & Update** only when an update is ready. The app never forces a restart. Choose **Restart & Update** to install and relaunch, or let the prepared update install the next time you quit normally. Check manually or change update preferences using the **Reminders Export** menu. If the copy is running from a read-only DMG or macOS requires authorization, move it to Applications once and follow macOS's authorization prompt. Update checks and downloads use GitHub; reminder data is never transmitted. Existing copies without Sparkle need one manual upgrade to v0.3.0 once it is released.
+The release build includes [Sparkle](https://sparkle-project.org/). When a newer signed release is available, Sparkle checks and downloads it in the background. The app offers **Restart & Update** only when an update is ready. The app never forces a restart. Choose **Restart & Update** to install and relaunch, or let the prepared update install the next time you quit normally. Check manually or change update preferences using the **Reminders Export** menu. If the copy is running from a read-only DMG or macOS requires authorization, move it to Applications once and follow macOS's authorization prompt. Update checks and downloads use GitHub; reminder data is never transmitted. Existing copies without Sparkle need one manual upgrade to v0.3.0 (available now).
 
 ### Maintainer: configure signing once
 
