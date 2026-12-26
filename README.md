@@ -95,7 +95,7 @@ The [macOS build and test workflow](https://github.com/Khachaturog/reminders-exp
 
 ## In-app updates (v0.3.0 and later)
 
-The release build includes [Sparkle](https://sparkle-project.org/). When a newer signed release is available, Sparkle checks and downloads it in the background. The app offers **Restart & Update** only when an update is ready. It will never restart without the user's action (or install a prepared update when the user quits normally). Check manually or change update preferences using the **Reminders Export** menu. If the copy is running from a read-only DMG or macOS requires authorization, move it to Applications once and follow macOS's authorization prompt. Update checks and downloads use GitHub; reminder data is never transmitted. Existing copies without Sparkle need one manual upgrade to v0.3.0 once it is released.
+The release build includes [Sparkle](https://sparkle-project.org/). When a newer signed release is available, Sparkle checks and downloads it in the background. The app offers **Restart & Update** only when an update is ready. The app never forces a restart. Choose **Restart & Update** to install and relaunch, or let the prepared update install the next time you quit normally. Check manually or change update preferences using the **Reminders Export** menu. If the copy is running from a read-only DMG or macOS requires authorization, move it to Applications once and follow macOS's authorization prompt. Update checks and downloads use GitHub; reminder data is never transmitted. Existing copies without Sparkle need one manual upgrade to v0.3.0 once it is released.
 
 ### Maintainer: configure signing once
 
@@ -108,7 +108,7 @@ bash Scripts/setup-updates.sh
 
 The script verifies the official Sparkle 2.11.1 distribution, creates or reuses a project-specific Ed25519 key in the login Keychain, and sets the repository Actions variable `SPARKLE_PUBLIC_KEY` and encrypted secret `SPARKLE_PRIVATE_KEY`. It refuses to replace an already configured different public key. Back up the private signing key securely; never commit it, share it in chat or expose it in logs. Source builds with no configured key do not start an updater.
 
-Then run **Actions → macOS build and test → Run workflow → main → Run workflow**. The build embeds only the public key. CI verifies the actual ZIP against that key, signs the appcast, and publishes the release before deploying the signed feed to the `updates` branch. It never replaces existing versioned release assets or downgrades the feed. Keep the same signing key for future updates and increment CFBundleVersion and CFBundleShortVersionString for each release.
+Then run **Actions → macOS build and test → Run workflow → main → Run workflow** (or `gh workflow run build.yml --repo Khachaturog/reminders-export --ref main`). The build embeds only the public key. CI verifies the actual ZIP against that key, signs the appcast, and publishes the release before deploying the signed feed to the `updates` branch. It never replaces existing versioned release assets or downgrades the feed. Keep the same signing key for future updates and increment CFBundleVersion and CFBundleShortVersionString for each release.
 
 ## Open source
 
