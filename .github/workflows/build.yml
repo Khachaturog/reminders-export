@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     outputs:
       version: ${{ steps.version.outputs.value }}
       build_number: ${{ steps.version.outputs.build_number }}
@@ -85,7 +85,7 @@ jobs:
             gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern RemindersExport-macOS.zip --dir existing
             cmp RemindersExport-macOS.zip existing/RemindersExport-macOS.zip
           else
-            gh release create "$tag" RemindersExport-macOS.zip RemindersExport-macOS.dmg RemindersExport-macOS.dmg.sha256 RemindersExport-macOS.zip.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Reminders Export $VERSION" --generate-notes --prerelease
+            gh release create "$tag" RemindersExport-macOS.zip RemindersExport-macOS.dmg RemindersExport-macOS.dmg.sha256 RemindersExport-macOS.zip.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Reminders Export $VERSION" --notes "Early macOS release. The app is ad-hoc signed, not Apple-notarized. Update archives and the feed are signed; real-device update installation still requires verification." --generate-notes --latest
           fi
       - name: Publish signed update feed after release assets exist
         env:

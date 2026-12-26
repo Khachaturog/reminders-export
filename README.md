@@ -2,7 +2,11 @@
 
 **Export Apple Reminders to CSV, JSON or Markdown for free.** Reminders Export is a native, open-source macOS app that lets you save your Apple Reminders lists and individual tasks as local files. No subscription, account or tracking.
 
-[Download for Mac](https://github.com/Khachaturog/reminders-export/releases/tag/v0.1.0) · [Project website](https://khachaturog.github.io/reminders-export/) · [All releases](https://github.com/Khachaturog/reminders-export/releases) · [Report an issue](https://github.com/Khachaturog/reminders-export/issues)
+[![Download DMG for Mac — v0.1.0](docs/download.svg)](https://github.com/Khachaturog/reminders-export/releases/download/v0.1.0/RemindersExport-macOS.dmg)
+
+**macOS 14+ · Apple Silicon & Intel · Current downloadable version: 0.1.0**
+
+[Release notes and checksums](https://github.com/Khachaturog/reminders-export/releases/tag/v0.1.0) · [Project website](https://khachaturog.github.io/reminders-export/) · [All releases](https://github.com/Khachaturog/reminders-export/releases) · [Report an issue](https://github.com/Khachaturog/reminders-export/issues)
 
 ![Reminders Export for Mac: select Apple Reminders lists and export them to CSV, JSON or Markdown](docs/social.png)
 
@@ -91,7 +95,7 @@ swift test
 
 `ExportCore` contains platform-independent selection and serializers. `RemindersExport` contains SwiftUI and EventKit. Unit tests cover selection, completion filtering, exact JSON round-trips, CSV escaping/formula safety, Markdown and date components.
 
-The [macOS build and test workflow](https://github.com/Khachaturog/reminders-export/actions) generates the app ZIP, compressed DMG, and SHA-256 checksum. A push to `main` or manual workflow run creates a prerelease only after tests, a universal build, a verified DMG and successful update signing. Unsigned CI test builds are never published as updates. Before releasing, follow the manual test checklist in [TESTING.md](TESTING.md) on a Mac with a disposable test list. Do not commit any private exports.
+The [macOS build and test workflow](https://github.com/Khachaturog/reminders-export/actions) generates the app ZIP, compressed DMG, and SHA-256 checksum. A push to `main` or manual workflow run creates a release only after tests, a universal build, a verified DMG and successful update signing. Unsigned CI test builds are never published as updates. Before releasing, follow the manual test checklist in [TESTING.md](TESTING.md) on a Mac with a disposable test list. Do not commit any private exports.
 
 ## In-app updates (v0.3.0 and later)
 
