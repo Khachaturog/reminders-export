@@ -2,11 +2,11 @@
 
 **Export Apple Reminders to CSV, JSON or Markdown for free.** Reminders Export is a native, open-source macOS app that lets you save your Apple Reminders lists and individual tasks as local files. No subscription, account or tracking.
 
-[![Download DMG for Mac — v0.3.0](docs/download.svg)](https://github.com/Khachaturog/reminders-export/releases/download/v0.3.0/RemindersExport-macOS.dmg)
+[![Download DMG for Mac — v0.3.1](docs/download.svg)](https://github.com/Khachaturog/reminders-export/releases/download/v0.3.1/RemindersExport-0.3.1-macOS.dmg)
 
-**macOS 14+ · Apple Silicon & Intel · Current downloadable version: 0.3.0**
+**macOS 14+ · Apple Silicon & Intel · Current downloadable version: 0.3.1**
 
-[Release notes and checksums](https://github.com/Khachaturog/reminders-export/releases/tag/v0.3.0) · [Project website](https://khachaturog.github.io/reminders-export/) · [All releases](https://github.com/Khachaturog/reminders-export/releases) · [Report an issue](https://github.com/Khachaturog/reminders-export/issues)
+[Release notes and checksums](https://github.com/Khachaturog/reminders-export/releases/tag/v0.3.1) · [Project website](https://khachaturog.github.io/reminders-export/) · [All releases](https://github.com/Khachaturog/reminders-export/releases) · [Report an issue](https://github.com/Khachaturog/reminders-export/issues)
 
 ![Reminders Export for Mac: select Apple Reminders lists and export them to CSV, JSON or Markdown](docs/social.png)
 
@@ -30,8 +30,8 @@ If you need to export Apple Reminders from your Mac, you shouldn't need to buy a
 
 Requires **macOS 14 (Sonoma) or newer**. The app is designed for both Apple Silicon and Intel Macs.
 
-1. Open [Reminders Export 0.3.0](https://github.com/Khachaturog/reminders-export/releases/tag/v0.3.0), the current release, and expand **Assets**.
-2. Download `RemindersExport-macOS.dmg`, open it and copy **Reminders Export** into **Applications**.
+1. Open [Reminders Export 0.3.1](https://github.com/Khachaturog/reminders-export/releases/tag/v0.3.1), the current release, and expand **Assets**.
+2. Download `RemindersExport-0.3.1-macOS.dmg`, open it and copy **Reminders Export** into **Applications**.
 3. Open the app and allow access to Reminders when macOS asks.
 
 The current release is **ad-hoc signed, not Developer ID signed or notarized**. This is an early release; the update archive and feed are cryptographically signed. A downloaded build may be rejected by Gatekeeper. If this happens, build from the source instead. Do not disable system security globally. See [all releases](https://github.com/Khachaturog/reminders-export/releases) for updated binaries and release notes.
