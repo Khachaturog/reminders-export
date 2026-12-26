@@ -11,6 +11,8 @@
 If you need to export Apple Reminders from your Mac, you shouldn't need to buy an app or send your personal task data to a service. Reminders Export is a free alternative for creating portable, readable copies of your reminders. It is MIT-licensed, built with SwiftUI and Apple's public EventKit API, and runs entirely on your Mac.
 
 - Export all accessible Apple Reminders lists, selected lists or individual reminders.
+- Browse lists grouped by account with their EventKit colors; select all or part of a group using native three-state checkboxes.
+- Sort the preview by title, due date, creation date, completion date or priority, in either direction. Notes, URLs and available date/priority metadata appear directly below each title. Completion status is read-only.
 - Include or exclude completed reminders and preview notes, URLs and due dates before exporting.
 - Export Apple Reminders to CSV for spreadsheets such as Excel, Numbers and Google Sheets.
 - Export to JSON for structured data, scripting, data analysis and your own tools.
@@ -47,7 +49,7 @@ The build script creates an ad-hoc-signed `.app` and ZIP in `dist/`. Run `./Scri
 ## How to export Apple Reminders on a Mac
 
 1. Click **Connect to Reminders** and allow access in the macOS permission prompt. EventKit requires full Reminders access to read data, although this app only reads it.
-2. Choose **All lists** or deselect lists you do not want. Individual reminder checkboxes further narrow the export. New lists/reminders discovered on Refresh are not silently included; choose All lists again to include them.
+2. Use the **All lists** tri-state checkbox or the account/list checkboxes to control which lists are included. Click a list name to preview it without changing your export; **All selected lists** returns to the combined preview. The reminder checkboxes further narrow the export. New lists/reminders discovered on Refresh are not silently included; clear and recheck All lists to include them.
 3. Choose whether to include completed items. Search filters only the preview, not exported selections. Select/deselect visible affects only matching reminders.
 4. Choose JSON, CSV or Markdown, click **Export…**, and select where to save the file. The app doesn't upload anything. The file may contain private data: review it before sharing.
 
@@ -104,3 +106,7 @@ Reminders Export is an independent utility and is not affiliated with Apple.
 Reminders Export — бесплатное приложение с открытым исходным кодом для экспорта Apple «Напоминаний» на macOS 14+. Выбирай все или отдельные списки, отдельные пункты и необходимость включать выполненные. Форматы: JSON, CSV, Markdown. Приложение не изменяет и не отправляет напоминания. Для запуска из исходников: `swift test`, `./Scripts/build.sh`, `open "dist/Reminders Export.app"`. Полное резервное копирование не гарантируется: EventKit не раскрывает все поля приложения Apple.
 
 [Скачать для macOS](https://github.com/Khachaturog/reminders-export/releases) · [Сайт проекта](https://khachaturog.github.io/reminders-export/)
+
+### List appearance and groups
+
+Apple EventKit exposes list titles, account identifiers and colors. It does not expose custom Reminders list symbols or user-created folder hierarchies. The sidebar therefore groups by account and uses a standard list symbol in its original color. No private Reminders database access is required. Sorting, search and browsing do not change the export selection; the footer always describes the full export.

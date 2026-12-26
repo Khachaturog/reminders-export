@@ -79,42 +79,76 @@ import ExportCore
     private var header: some View {
         HStack(spacing: 12) {
             Image(systemName: "tray.and.arrow.down.fill").font(.title2).foregroundStyle(Color.accentColor)
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Reminders Export").font(.title2.bold())
-                Text("Your reminders. Your files.").font(.caption).foregroundStyle(.secondary)
-            }
+            Text("Reminders Export").font(.title2.bold())
             Spacer()
+            Label("Local only", systemImage: "lock.fill").font(.caption).foregroundStyle(.secondary)
             Button { Task { await store.load() } } label: { Label("Refresh", systemImage: "arrow.clockwise") }
                 .disabled(exporting)
-            Label("Local only", systemImage: "lock.fill").font(.caption).foregroundStyle(.secondary)
         }.padding(16)
     }
     private var sidebar: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack { Text("Lists").font(.headline); Spacer(); Text("\(store.listSelection.count)/\(store.lists.count)").font(.caption).monospacedDigit().foregroundStyle(.secondary) }
-            HStack { Button("All lists") { store.allLists() }; Button("None") { store.noLists() }; Spacer() }.buttonStyle(.borderless)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("Lists").font(.headline)
+                Spacer()
+                Text(store.listSelection.count == store.lists.count ? "\(store.listSelection.count) selected" : "\(store.listSelection.count) of \(store.lists.count)")
+                    .font(.caption).monospacedDigit().foregroundStyle(.secondary)
+            }
+            HStack(spacing: 8) {
+                MixedCheckbox(state: store.listState, enabled: !store.lists.isEmpty, label: "All lists") { store.toggleAllLists() }
+                Text("All lists").fontWeight(.medium)
+                Spacer()
+            }.padding(.vertical, 4)
+            Button { store.focus(nil) } label: {
+                Label("All selected lists", systemImage: "list.bullet")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(8)
+                    .background(store.focusedListID == nil ? Color.accentColor.opacity(0.15) : Color.clear, in: RoundedRectangle(cornerRadius: 6))
+            }.buttonStyle(.plain)
+            Divider()
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(store.lists) { list in
-                        Toggle(isOn: Binding(get: { store.listSelection.contains(list.id) }, set: { store.toggleList(list.id, on: $0) })) {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(list.title).fontWeight(.medium).lineLimit(1)
-                                Text(list.source).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                            }.frame(maxWidth: .infinity, alignment: .leading)
-                        }.toggleStyle(.checkbox).padding(.vertical, 8)
-                        Divider().opacity(0.5)
+                LazyVStack(alignment: .leading, spacing: 4) {
+                    ForEach(store.accounts) { account in
+                        HStack(spacing: 8) {
+                            MixedCheckbox(state: store.accountState(account), enabled: true, label: "Select lists in \(account.title)") { store.toggleAccount(account) }
+                            Text(account.title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                            Spacer()
+                        }.padding(.top, 8).padding(.bottom, 3)
+                        ForEach(account.lists) { list in
+                            HStack(spacing: 6) {
+                                Toggle(isOn: Binding(get: { store.listSelection.contains(list.id) }, set: { store.toggleList(list.id, on: $0) })) {
+                                    EmptyView()
+                                }.labelsHidden().toggleStyle(.checkbox)
+                                    .accessibilityLabel("Export \(list.title)")
+                                Button { store.focus(list.id) } label: {
+                                    HStack(spacing: 8) {
+                                        Image(systemName: "list.bullet.circle.fill")
+                                            .font(.title3)
+                                            .foregroundStyle(store.colors[list.id] ?? Color.accentColor)
+                                            .accessibilityHidden(true)
+                                        Text(list.title).lineLimit(1)
+                                        Spacer(minLength: 0)
+                                    }
+                                    .padding(.vertical, 7).padding(.horizontal, 5)
+                                    .contentShape(Rectangle())
+                                    .background(store.focusedListID == list.id ? Color.accentColor.opacity(0.15) : Color.clear, in: RoundedRectangle(cornerRadius: 6))
+                                }.buttonStyle(.plain).help("Preview \(list.title)")
+                            }.padding(.leading, 7)
+                        }
                     }
                 }
             }
-            Spacer(minLength: 0)
+            Label("Grouped by account", systemImage: "info.circle")
+                .font(.caption2).foregroundStyle(.secondary)
+                .help("Apple provides list titles and colors, but not custom list icons or Reminders folders.")
         }.padding(14).background(.regularMaterial)
     }
     private var reminderPane: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Reminders").font(.headline)
-                    Text("\(store.selectedCount) selected · \(store.eligible.count) available").font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                    Text(store.paneTitle).font(.headline).lineLimit(1)
+                    Text(store.scopedCountLabel).font(.caption).foregroundStyle(.secondary).monospacedDigit()
                 }
                 Spacer()
                 Toggle("Include completed", isOn: $store.includeCompleted).toggleStyle(.checkbox)
@@ -124,15 +158,31 @@ import ExportCore
                 TextField("Search titles, notes, URLs", text: $store.search).textFieldStyle(.plain)
                 if !store.search.isEmpty { Button { store.search = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }.buttonStyle(.plain).accessibilityLabel("Clear search") }
             }.padding(9).background(.quaternary, in: RoundedRectangle(cornerRadius: 8)).padding(.horizontal, 15)
-            HStack {
-                Button("Select visible") { store.allVisible(true) }
-                Button("Deselect visible") { store.allVisible(false) }
+            HStack(spacing: 8) {
+                MixedCheckbox(state: store.visibleState, enabled: store.scopeSelected && !store.visible.isEmpty, label: "Select visible reminders") {
+                    store.allVisible(store.visibleState.nextIsSelected)
+                }
+                Text("Select visible").font(.subheadline)
                 Spacer()
-                if !store.search.isEmpty { Text("Search only filters the preview").foregroundStyle(.secondary).font(.caption2) }
-            }.buttonStyle(.borderless).padding(15)
+                Picker("Sort by", selection: $store.sort) {
+                    ForEach(ReminderSort.allCases) { sort in Text(sort.label).tag(sort) }
+                }.frame(maxWidth: 180)
+                Button { store.ascending.toggle() } label: {
+                    Image(systemName: store.ascending ? "arrow.up" : "arrow.down")
+                }
+                .help(store.ascending ? "Ascending; click for descending" : "Descending; click for ascending")
+                .accessibilityLabel(store.ascending ? "Ascending order" : "Descending order")
+            }.padding(15)
+            if !store.scopeSelected && store.focusedListID != nil {
+                Label("Check this list in the sidebar to select reminders for export.", systemImage: "info.circle")
+                    .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 15).padding(.bottom, 10)
+            } else if !store.search.isEmpty {
+                Text("Search only filters the preview; select visible affects matching reminders.")
+                    .font(.caption2).foregroundStyle(.secondary).padding(.horizontal, 15).padding(.bottom, 10)
+            }
             Divider()
             if store.visible.isEmpty {
-                VStack(spacing: 12) { Image(systemName: "list.bullet.rectangle").font(.largeTitle).foregroundStyle(.secondary); Text(store.listSelection.isEmpty ? "Choose a list" : "No matching reminders").foregroundStyle(.secondary) }
+                VStack(spacing: 12) { Image(systemName: "list.bullet.rectangle").font(.largeTitle).foregroundStyle(.secondary); Text(store.focusedListID == nil && store.listSelection.isEmpty ? "Choose a list" : "No matching reminders").foregroundStyle(.secondary) }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView { LazyVStack(spacing: 0) { ForEach(store.visible) { r in reminderRow(r) } } }
@@ -140,22 +190,53 @@ import ExportCore
         }
     }
     private func reminderRow(_ r: ReminderRecord) -> some View {
-        HStack(alignment: .center, spacing: 12) {
-            Toggle(isOn: Binding(get: { store.itemSelection.contains(r.id) }, set: { store.toggleReminder(r.id, on: $0) })) { EmptyView() }.labelsHidden().toggleStyle(.checkbox).accessibilityLabel("Export \(r.title)")
-            Image(systemName: r.completed ? "checkmark.circle.fill" : "circle").foregroundStyle(r.completed ? Color.green : Color.secondary)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(r.title.isEmpty ? "Untitled" : r.title).lineLimit(2)
-                HStack(spacing: 6) {
-                    Text(store.listName(r.listID))
-                    if let due = r.due { Text("· \(due.localDate.prefix(10))") }
-                    if r.notes?.isEmpty == false { Image(systemName: "note.text") }
-                    if r.url != nil { Image(systemName: "link") }
-                }.font(.caption).foregroundStyle(.secondary)
-            }
-            Spacer()
-            Button { inspector = r } label: { Image(systemName: "info.circle") }.buttonStyle(.borderless).accessibilityLabel("Show reminder details")
+        HStack(alignment: .top, spacing: 12) {
+            Toggle(isOn: Binding(get: { store.scopeSelected && store.itemSelection.contains(r.id) }, set: { store.toggleReminder(r.id, on: $0) })) { EmptyView() }
+                .labelsHidden().toggleStyle(.checkbox).disabled(!store.scopeSelected)
+                .accessibilityLabel("Export \(r.title)")
+            // This is a read-only status, not a second selection control.
+            Image(systemName: r.completed ? "checkmark.circle.fill" : "circle")
+                .foregroundStyle(Color.secondary.opacity(0.55))
+                .accessibilityLabel(r.completed ? "Completed, read only" : "Incomplete, read only")
+                .help(r.completed ? "Completed (read only)" : "Incomplete (read only)")
+                .padding(.top, 2)
+            VStack(alignment: .leading, spacing: 5) {
+                Text(r.title.isEmpty ? "Untitled" : r.title)
+                    .fontWeight(.medium).fixedSize(horizontal: false, vertical: true)
+                Text(store.listName(r.listID)).font(.caption).foregroundStyle(.secondary)
+                if let notes = r.notes, !notes.isEmpty {
+                    Text(notes).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let url = r.url, !url.isEmpty {
+                    Label { Text(url).textSelection(.enabled).fixedSize(horizontal: false, vertical: true) } icon: { Image(systemName: "link") }
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                if !metadata(r).isEmpty {
+                    Text(metadata(r).joined(separator: "  ·  "))
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+            }.frame(maxWidth: .infinity, alignment: .leading)
+            Button { inspector = r } label: { Image(systemName: "info.circle") }.buttonStyle(.borderless)
+                .accessibilityLabel("Show reminder details")
         }.padding(.horizontal, 15).padding(.vertical, 9)
         .overlay(alignment: .bottom) { Divider().padding(.leading, 15) }
+    }
+    private func metadata(_ r: ReminderRecord) -> [String] {
+        var values: [String] = []
+        func dateLabel(_ d: ReminderDate) -> String {
+            d.localDate.replacingOccurrences(of: "T", with: " ") + (d.timezone.map { " \($0)" } ?? "")
+        }
+        if let due = r.due { values.append("Due: " + dateLabel(due)) }
+        if let start = r.start { values.append("Start: " + dateLabel(start)) }
+        if r.priority > 0 {
+            let priority = r.priority < 5 ? "High" : r.priority == 5 ? "Medium" : "Low"
+            values.append("Priority: " + priority)
+        }
+        if let created = r.createdAt { values.append("Created: " + created.formatted(date: .abbreviated, time: .shortened)) }
+        if let completed = r.completedAt { values.append("Completed: " + completed.formatted(date: .abbreviated, time: .shortened)) }
+        if let modified = r.modifiedAt { values.append("Modified: " + modified.formatted(date: .abbreviated, time: .shortened)) }
+        return values
     }
     private var footer: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -177,7 +258,8 @@ import ExportCore
         VStack(alignment: .leading, spacing: 12) {
             Text(r.title.isEmpty ? "Untitled" : r.title).font(.title2.bold()).textSelection(.enabled)
             Text(store.listName(r.listID)).font(.caption).foregroundStyle(.secondary)
-            if let due = r.due { Label(due.localDate + (due.timezone.map { " · \($0)" } ?? ""), systemImage: "calendar") }
+            Text(r.completed ? "Completed (read only)" : "Incomplete (read only)").font(.caption).foregroundStyle(.secondary)
+            ForEach(metadata(r), id: \.self) { value in Text(value).font(.caption).foregroundStyle(.secondary).textSelection(.enabled) }
             if let url = r.url { Text(url).textSelection(.enabled).font(.body) }
             Divider()
             ScrollView { Text(r.notes ?? "No notes").textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
@@ -203,5 +285,44 @@ import ExportCore
                 } catch { store.exportError = error.localizedDescription }
             }
         }
+    }
+}
+
+
+// Native AppKit checkbox: exposes the mixed state to accessibility and supports keyboard focus.
+@MainActor private struct MixedCheckbox: NSViewRepresentable {
+    let state: SelectionState
+    let enabled: Bool
+    let label: String
+    let action: () -> Void
+
+    final class Coordinator: NSObject {
+        var action: () -> Void
+        init(action: @escaping () -> Void) { self.action = action }
+        @objc func clicked(_ sender: NSButton) { action() }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(action: action) }
+
+    func makeNSView(context: Context) -> NSButton {
+        let button = NSButton(checkboxWithTitle: "", target: context.coordinator, action: #selector(Coordinator.clicked(_:)))
+        button.allowsMixedState = true
+        button.setAccessibilityLabel(label)
+        return button
+    }
+
+    func updateNSView(_ button: NSButton, context: Context) {
+        context.coordinator.action = action
+        button.isEnabled = enabled
+        switch state {
+        case .none: button.state = .off
+        case .partial: button.state = .mixed
+        case .all: button.state = .on
+        }
+        button.setAccessibilityLabel(label)
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSButton, context: Context) -> CGSize? {
+        CGSize(width: 18, height: 18)
     }
 }

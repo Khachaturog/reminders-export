@@ -140,3 +140,64 @@ public enum ExportWriter {
         return lines.joined(separator: "\n") + "\n"
     }
 }
+
+/// Shared, deterministic presentation logic; export membership never depends on sort order.
+public enum SelectionState: Equatable, Sendable {
+    case none, partial, all
+    public init(ids: Set<String>, selected: Set<String>) {
+        let count = ids.intersection(selected).count
+        self = count == 0 ? .none : count == ids.count ? .all : .partial
+    }
+    /// Clicking a mixed checkbox selects everything; clicking a checked one clears it.
+    public var nextIsSelected: Bool { self != .all }
+}
+
+public enum ReminderSort: String, CaseIterable, Identifiable, Sendable {
+    case title, dueDate, createdDate, completedDate, priority
+    public var id: String { rawValue }
+    public var label: String {
+        switch self {
+        case .title: return "Title"
+        case .dueDate: return "Due date"
+        case .createdDate: return "Creation date"
+        case .completedDate: return "Completion date"
+        case .priority: return "Priority"
+        }
+    }
+
+    /// Missing dates and unset priorities always sort last, including descending.
+    public func sorted(_ records: [ReminderRecord], ascending: Bool) -> [ReminderRecord] {
+        func compare<T: Comparable>(_ a: T?, _ b: T?) -> ComparisonResult {
+            switch (a, b) {
+            case (nil, nil): return .orderedSame
+            case (nil, _): return .orderedDescending
+            case (_, nil): return .orderedAscending
+            case (let a?, let b?):
+                if a == b { return .orderedSame }
+                return (ascending ? a < b : a > b) ? .orderedAscending : .orderedDescending
+            }
+        }
+        // EventKit stores priority 1 (highest) to 9 (lowest); 0 means unset.
+        func rank(_ r: ReminderRecord) -> Int? {
+            guard (1...9).contains(r.priority) else { return nil }
+            return r.priority
+        }
+        return records.sorted { a, b in
+            let order: ComparisonResult
+            switch self {
+            case .title:
+                let titleOrder = a.title.localizedStandardCompare(b.title)
+                order = ascending || titleOrder == .orderedSame ? titleOrder :
+                    (titleOrder == .orderedAscending ? .orderedDescending : .orderedAscending)
+            case .dueDate: order = compare(a.due?.localDate, b.due?.localDate)
+            case .createdDate: order = compare(a.createdAt, b.createdAt)
+            case .completedDate: order = compare(a.completedAt, b.completedAt)
+            case .priority: order = compare(rank(a), rank(b))
+            }
+            if order != .orderedSame { return order == .orderedAscending }
+            let titleOrder = a.title.localizedStandardCompare(b.title)
+            if titleOrder != .orderedSame { return titleOrder == .orderedAscending }
+            return a.id < b.id
+        }
+    }
+}

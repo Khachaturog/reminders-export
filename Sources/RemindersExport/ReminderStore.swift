@@ -1,6 +1,7 @@
 import Foundation
 import EventKit
 import SwiftUI
+import AppKit
 import ExportCore
 
 @MainActor final class ReminderStore: ObservableObject {
@@ -13,6 +14,52 @@ import ExportCore
     @Published var includeCompleted = true
     @Published var format: ExportFormat = .json
     @Published var search = ""
+    @Published var focusedListID: String?
+    @Published var sort: ReminderSort = .title
+    @Published var ascending = true
+    @Published private(set) var colors: [String: Color] = [:]
+    @Published private(set) var listAccounts: [String: String] = [:]
+
+    struct AccountGroup: Identifiable {
+        let id: String
+        let title: String
+        let lists: [ReminderList]
+    }
+    var accounts: [AccountGroup] {
+        Dictionary(grouping: lists, by: { listAccounts[$0.id] ?? $0.source })
+            .map { id, lists in
+                AccountGroup(id: id, title: lists.first?.source ?? "Reminders", lists: lists)
+            }.sorted {
+                let order = $0.title.localizedStandardCompare($1.title)
+                return order == .orderedSame ? $0.id < $1.id : order == .orderedAscending
+            }
+    }
+    var listState: SelectionState { SelectionState(ids: Set(lists.map(\.id)), selected: listSelection) }
+    var scopeSelected: Bool { focusedListID.map { listSelection.contains($0) } ?? !listSelection.isEmpty }
+    var paneTitle: String { focusedListID.map(listName) ?? "Reminders" }
+    var scoped: [ReminderRecord] {
+        guard let id = focusedListID else { return eligible }
+        return records.filter { $0.listID == id && (includeCompleted || !$0.completed) }
+    }
+    var scopedSelectedCount: Int {
+        guard scopeSelected else { return 0 }
+        return scoped.lazy.filter { self.itemSelection.contains($0.id) }.count
+    }
+    var scopedCountLabel: String {
+        let chosen = scopedSelectedCount
+        return chosen == scoped.count ? "\(chosen) selected" : "\(chosen) of \(scoped.count) selected"
+    }
+    var visibleState: SelectionState { SelectionState(ids: Set(visible.map(\.id)), selected: scopeSelected ? itemSelection : []) }
+    func accountState(_ group: AccountGroup) -> SelectionState {
+        SelectionState(ids: Set(group.lists.map(\.id)), selected: listSelection)
+    }
+    func toggleAccount(_ group: AccountGroup) {
+        let select = accountState(group).nextIsSelected
+        for list in group.lists { toggleList(list.id, on: select) }
+    }
+    func toggleAllLists() { if listState.nextIsSelected { allLists() } else { noLists() } }
+    func focus(_ id: String?) { focusedListID = id }
+
     @Published var message: String?
     @Published var exportError: String?
     private let eventStore = EKEventStore()
@@ -23,10 +70,10 @@ import ExportCore
     }
     var visible: [ReminderRecord] {
         let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return eligible }
-        return eligible.filter { r in
+        let filtered = query.isEmpty ? scoped : scoped.filter { r in
             r.title.localizedCaseInsensitiveContains(query) || (r.notes?.localizedCaseInsensitiveContains(query) ?? false) || (r.url?.localizedCaseInsensitiveContains(query) ?? false)
         }
+        return sort.sorted(filtered, ascending: ascending)
     }
     var selectedCount: Int { eligible.lazy.filter { self.itemSelection.contains($0.id) }.count }
     var canExport: Bool { phase == .ready && !listSelection.isEmpty && (selectedCount > 0 || eligible.isEmpty) }
@@ -48,7 +95,8 @@ import ExportCore
     }
     func load() async {
         guard EKEventStore.authorizationStatus(for: .reminder) == .fullAccess else {
-            phase = .denied; lists = []; records = []; listSelection = []; itemSelection = []; return
+            phase = .denied; lists = []; records = []; listSelection = []; itemSelection = []
+            colors = [:]; listAccounts = [:]; focusedListID = nil; return
         }
         phase = .loading; message = nil
         do {
@@ -80,6 +128,13 @@ import ExportCore
                 // Preserve previous selection; newly discovered lists/items are not silently included.
                 listSelection.formIntersection(listIDs); itemSelection.formIntersection(itemIDs)
             }
+            colors = Dictionary(uniqueKeysWithValues: calendars.map {
+                ($0.calendarIdentifier, Color(nsColor: $0.color ?? NSColor.controlAccentColor))
+            })
+            listAccounts = Dictionary(uniqueKeysWithValues: calendars.map {
+                ($0.calendarIdentifier, $0.source.sourceIdentifier)
+            })
+            if let id = focusedListID, !listIDs.contains(id) { focusedListID = nil }
             lists = newLists; records = newRecords; phase = .ready
         } catch { phase = .failed(error.localizedDescription) }
     }
@@ -93,6 +148,7 @@ import ExportCore
     func allLists() { listSelection = Set(lists.map(\.id)); itemSelection = Set(records.map(\.id)) }
     func noLists() { listSelection = []; itemSelection = [] }
     func allVisible(_ on: Bool) {
+        guard scopeSelected else { return }
         let ids = Set(visible.map(\.id)); if on { itemSelection.formUnion(ids) } else { itemSelection.subtract(ids) }
     }
     func listName(_ id: String) -> String { lists.first { $0.id == id }?.title ?? "" }
